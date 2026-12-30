@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Chatbot</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 30px auto; }
+    #box { border: 1px solid #ccc; height: 350px; overflow-y: auto; padding: 10px; }
+    #msg { width: 80%; padding: 8px; }
+    button { padding: 8px 14px; }
+  </style>
+</head>
+<body>
+  <h2>My Chatbot</h2>
+  <div id="box"></div>
+  <form id="form">
+    <input id="msg" placeholder="Type a message..." autocomplete="off">
+    <button>Send</button>
+  </form>
+
+  <script>
+    const box = document.getElementById("box");
+    const input = document.getElementById("msg");
+
+    function add(who, text) {
+      const p = document.createElement("p");
+      p.textContent = who + ": " + text;
+      box.appendChild(p);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      add("You", message);
+      input.value = "";
+
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+      const data = await res.json();
+      add("Bot", data.reply);
+    };
+  </script>
+</body>
+</html>
